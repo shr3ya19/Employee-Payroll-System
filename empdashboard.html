@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Employee Dashboard</title>
+
+<style>
+body {
+            margin: 0;
+            font-family: 'Segoe UI';
+            background: #eef1f7;
+            display: flex; /* sidebar + main content */
+            height: 100vh;
+        }
+
+/* POINTER GLOW */
+.bg-glow{
+    position:fixed;
+    width:100%;
+    height:100%;
+    z-index:-1;
+}
+
+/* SIDEBAR */
+.sidebar{
+    width:240px;
+    background:rgb(198, 216, 249);
+    padding:20px;
+}
+
+.sidebar h2{ color:#0072ff; }
+
+.sidebar a {
+    display: block;
+    padding: 12px;
+    margin: 10px 0;
+    text-decoration: none;
+    color: #333;
+    border-radius: 10px;
+    
+    /* Smooth transitions for everything */
+    transition: background 0.4s ease, 
+                color 0.4s ease, 
+                transform 0.4s ease, 
+                box-shadow 0.4s ease;
+}
+
+.sidebar a:hover {
+    background: #b9d4f4;            /* smooth background change */
+    transform: scale(1.08);          /* gentle grow effect */
+    box-shadow: 0 6px 20px rgba(0,114,255,0.3); /* soft shadow */
+}
+/* SIDEBAR FULL HEIGHT */
+.sidebar{
+    width:250px;
+    height:100vh;
+    background:white;
+    padding:20px;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-start;
+}
+
+/* PROFILE */
+.profile{
+    text-align:center;
+    margin-top:20px;
+    margin-bottom:30px;
+}
+
+/* AVATAR */
+.avatar{
+    width:80px;
+    height:80px;
+    border-radius:50%;
+    overflow:hidden;
+    margin:10px auto;
+    transition:0.4s;
+}
+
+.avatar img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    border-radius:50%;
+}
+
+/* 🔥 SUBTLE GLOW ONLY */
+.avatar:hover{
+    transform:scale(1.40);
+    box-shadow:0 0 25px rgba(0,150,255,0.5);
+}
+/* TEXT */
+.profile h3{
+    margin:10px 0 5px;
+}
+
+.info{
+    font-size:13px;
+    color:#666;
+}
+
+/* MENU */
+.menu a{
+    display:block;
+    padding:12px;
+    margin:10px 0;
+    text-decoration:none;
+    color:#333;
+    border-radius:10px;
+    transition:0.3s;
+}
+
+/* MENU HOVER */
+.menu a:hover{
+    background:#eef;
+    transform:scale(0.95);
+}
+/* MAIN */
+.main{
+    flex:1;
+    padding:30px;
+}
+
+/* GRID */
+.grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+}
+
+/* CARD */
+.card{
+    background:white;
+    padding:20px;
+    border-radius:20px;
+    position:relative;
+    transition:0.4s;
+
+    box-shadow:0 10px 25px rgba(0,0,0,0.1);
+}
+
+/* 🔥 ZOOM OUT EFFECT */
+.card:hover{
+    transform:scale(0.95);
+}
+
+/* ICON */
+.icon{
+    position:absolute;
+    right:20px;
+    top:20px;
+    padding:10px;
+    border-radius:12px;
+    color:white;
+    transition:0.6s;
+}
+
+/* 🔥 ROTATE ICON */
+.card:hover .icon{
+    transform:rotate(360deg);
+}
+
+/* GLOW COLORS */
+.salary:hover{ box-shadow:0 0 40px #6c4cff; }
+.attendance:hover{ box-shadow:0 0 40px #00c853; }
+.leaves:hover{ box-shadow:0 0 40px #ff6d00; }
+.remaining:hover{ box-shadow:0 0 40px #0096ff; }
+.pf:hover{ box-shadow:0 0 40px #d500f9; }
+.choice:hover{ box-shadow:0 0 40px #00c853; }
+
+/* ICON COLORS */
+.salary .icon{ background:#6c4cff; }
+.attendance .icon{ background:#00c853; }
+.leaves .icon{ background:#ff6d00; }
+.remaining .icon{ background:#0096ff; }
+.pf .icon{ background:#d500f9; }
+.choice .icon{ background:#00c853; }
+
+/* QUESTION MARK */
+.qmark{
+    font-size:11px;
+    color:#bbb;
+    margin-left:5px;
+    cursor:pointer;
+    position:relative;
+}
+
+/* TOOLTIP ABOVE */
+.qmark:hover::after{
+    content:attr(data-info);
+    position:absolute;
+    bottom:140%;
+    left:0;
+    background:#333;
+    color:white;
+    padding:6px 10px;
+    border-radius:6px;
+    font-size:12px;
+    white-space:nowrap;
+}
+
+/* TEXT */
+.value{
+    font-size:26px;
+    margin-top:10px;
+}
+/* BUTTON */
+#chatBtn{
+   position:fixed;
+    bottom:20px;
+    right:20px;
+    width:55px;
+    height:55px;
+    border-radius:50%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    cursor:pointer;
+    box-shadow:0 0 15px rgba(0,0,0,0.2);
+    z-index:9999;
+    animation: floaty 3s ease-in-out infinite;
+}
+#chatBtn img{
+    width:50px;
+    height:50px;
+}
+/* SOFT FLOAT */
+@keyframes floaty{
+    0%,100%{ transform: translateY(0); }
+    50%{ transform: translateY(-6px); }
+}
+
+/* BOX */
+#chatBox{
+    position:fixed;
+    bottom:80px;
+    right:20px;
+    width:300px;
+    height:400px;
+    background:white;
+    border-radius:15px;
+    display:none;
+    flex-direction:column;
+    overflow:hidden;
+    box-shadow:0 0 20px rgba(0,0,0,0.2);
+    z-index:9999;   
+}
+/* PULSE GLOW */
+#chatBtn::after{
+    content:"";
+    position:absolute;
+    width:100%;
+    height:100%;
+    border-radius:50%;
+    background:rgba(0,114,255,0.3);
+    animation:pulse 2s infinite;
+    z-index:-1;
+}
+
+@keyframes pulse{
+    0%{ transform:scale(1); opacity:0.6; }
+    70%{ transform:scale(1.6); opacity:0; }
+    100%{ opacity:0; }
+}
+
+/* HOVER INTERACTION */
+#chatBtn:hover{
+    transform:scale(1.1);
+}
+
+#chatBox{
+    position:fixed;
+    bottom:90px;
+    right:20px;
+    width:320px;
+    height:420px;
+    background:#ffffff;
+    border-radius:20px;
+    display:none;
+    flex-direction:column;
+    overflow:hidden;
+    box-shadow:0 10px 30px rgba(0,0,0,0.2);
+    z-index:9999;
+}
+
+/* HEADER */
+#chatHeader{
+    background:linear-gradient(135deg,#7a3cff,#5f8cff);
+    color:white;
+    padding:12px;
+    text-align:center;
+    font-weight:600;
+    font-size:15px;
+}
+
+/* MESSAGES */
+#chatMessages{
+    flex:1;
+    padding:12px;
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+}
+
+/* USER MESSAGE */
+.userMsg{
+    align-self:flex-end;
+    background:#0072ff;
+    color:white;
+    padding:8px 12px;
+    border-radius:15px 15px 0 15px;
+    max-width:70%;
+}
+
+/* BOT MESSAGE */
+.botMsg{
+    align-self:flex-start;
+    background:#f1f1f1;
+    color:#333;
+    padding:8px 12px;
+    border-radius:15px 15px 15px 0;
+    max-width:70%;
+}
+
+/* INPUT AREA */
+#chatInputArea{
+    display:flex;
+    padding:8px;
+    border-top:1px solid #eee;
+    background:#fafafa;
+}
+
+#chatInput{
+    flex:1;
+    border:none;
+    padding:10px;
+    border-radius:10px;
+    background:#f0f0f0;
+}
+
+#chatInput:focus{
+    outline:none;
+}
+
+/* SEND BUTTON */
+#chatInputArea button{
+    margin-left:6px;
+    border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg-glow"></div>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+
+    <h2 style="color:#0072ff;">Employee Portal</h2>
+
+    <!-- PROFILE -->
+    <div class="profile">
+        <div class="avatar">
+   <img src="{{ url_for('static', filename='employ.png') }}">
+</div>
+<h3 style="color: #0f100f;">
+        <h3>Amit Kumar</h3>
+            <p class="info">Department: <b>Engineering</b></p>
+            <p class="info">Joined: <b>Jan 15, 2021</b></p>
+    </div>
+
+    <!-- MENU -->
+    <div class="menu">
+        <a href="/empdashboard">🏠 Dashboard</a>
+        <a href="/payslip">📄 Payslips</a>
+        <a href="/employee_choice">🎯 Choice</a>
+        <a href="/">🚪 Logout</a>
+    </div>
+
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<h1>Your Dashboard 👋</h1>
+<p>Here's your overview</p>
+
+<div class="grid">
+
+    <div class="card salary">
+        Net Salary 
+        <span class="qmark" data-info="Your monthly salary">?</span>
+        <div class="value">₹88,000</div>
+        <div class="icon">₹</div>
+    </div>
+
+    <div class="card attendance">
+        Days Attended 
+        <span class="qmark" data-info="Working days attended">?</span>
+        <div class="value">22 days</div>
+        <div class="icon">📅</div>
+    </div>
+
+    <div class="card leaves">
+        Leaves Taken 
+        <span class="qmark" data-info="Leaves used this month">?</span>
+        <div class="value">2 days</div>
+        <div class="icon">🌴</div>
+    </div>
+
+    <div class="card remaining">
+        Leaves Remaining 
+        <span class="qmark" data-info="Remaining leaves">?</span>
+        <div class="value">18 days</div>
+        <div class="icon">📈</div>
+    </div>
+
+    <div class="card pf">
+        PF Balance 
+        <span class="qmark" data-info="Provident fund">?</span>
+        <div class="value">₹145,000</div>
+        <div class="icon">🛡️</div>
+    </div>
+
+<div class="card choice">
+    Choice Made 
+    <span class="qmark" data-info="Your selected plan">?</span>
+    <div class="value" id="choiceValue">{{ choice }}</div>
+    <div class="icon">✔️</div>
+</div>
+
+<script>
+function refreshChoice() {
+    fetch('/get_choices')
+    .then(res => res.json())
+    .then(data => {
+        // Replace "Amit Kumar" with the logged-in employee dynamically if needed
+        document.getElementById("choiceValue").innerText = data["Amit Kumar"];
+    });
+}
+
+// Call it every 2 seconds to keep it live
+setInterval(refreshChoice, 2000);
+</script>
+
+</div>
+
+</div>
+
+<script>
+/* POINTER GLOW */
+document.addEventListener("mousemove", function(e){
+    document.querySelector(".bg-glow").style.background =
+    `radial-gradient(circle at ${e.clientX}px ${e.clientY}px,
+    rgba(0,150,255,0.25),
+    transparent 40%)`;
+});
+
+let choice = localStorage.getItem("salaryChoice");
+
+if(choice){
+    document.getElementById("choiceValue").innerText = choice;
+} else {
+    document.getElementById("choiceValue").innerText = "Not Selected";
+}
+</script>
+<!-- CHAT BUTTON -->
+<div id="chatBtn" onclick="toggleChat()">
+    <img src="{{ url_for('static', filename='Assistant.png') }}"/>
+</div>
+<!-- CHAT BOX -->
+<div id="chatBox">
+    <div id="chatHeader">Assistant</div>
+    <div id="chatMessages"></div>
+    <div id="chatInputArea">
+        <input type="text" id="chatInput" placeholder="Ask something..." onkeypress="handleKey(event)">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+<!-- your entire HTML above -->
+
+<!-- CHAT SCRIPT -->
+<script>
+function toggleChat(){
+    let box = document.getElementById("chatBox");
+    box.style.display = box.style.display === "flex" ? "none" : "flex";
+}
+async function sendMessage(){
+    let input = document.getElementById("chatInput");
+    let msg = input.value.trim();
+    if(msg === "") return;
+
+    addMessage("You", msg);
+    input.value = "";
+
+    // show typing
+    addMessage("Bot", "Typing...");
+
+    let reply = await getBotReply(msg);
+
+    // remove typing
+    let chat = document.getElementById("chatMessages");
+    chat.removeChild(chat.lastChild);
+
+    addMessage("Bot", reply);
+}
+
+function handleKey(e){
+    if(e.key === "Enter") sendMessage();
+}
+
+function addMessage(sender, text){
+    let div = document.createElement("div");
+
+    if(sender === "You"){
+        div.className = "userMsg";
+    } else {
+        div.className = "botMsg";
+    }
+
+    div.innerText = text;
+
+    let chat = document.getElementById("chatMessages");
+    chat.appendChild(div);
+    chat.scrollTop = chat.scrollHeight;
+}
+
+async function getBotReply(msg){
+    let res = await fetch("/chat", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ message: msg })
+    });
+
+    let data = await res.json();
+    return data.reply;
+}
+</script>
+
+</body>
+</html>

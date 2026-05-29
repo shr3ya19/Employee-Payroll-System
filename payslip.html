@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Payslips</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI';
+    background: #eef1f7;
+    display: flex;
+    height: 100vh;
+}
+
+/* BACKGROUND GLOW */
+#bgGlow{
+    position:fixed;
+    width:100%;
+    height:100%;
+    top:0;
+    left:0;
+    pointer-events:none;
+    z-index:-1;
+}
+
+/* SIDEBAR */
+.sidebar{
+    width:250px;
+    height:100vh;
+    background:rgb(198, 216, 249);
+    padding:20px;
+    display:flex;
+    flex-direction:column;
+}
+
+/* PROFILE */
+.profile{
+    text-align:center;
+    margin-top:20px;
+    margin-bottom:30px;
+}
+
+/* AVATAR */
+.avatar{
+    width:80px;
+    height:80px;
+    border-radius:50%;
+    overflow:hidden;
+    margin:10px auto;
+    transition:0.4s;
+}
+.avatar img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+.avatar:hover{
+    transform:scale(1.4);
+    box-shadow:0 0 25px rgba(0,150,255,0.5);
+}
+
+/* MENU */
+.sidebar a{
+    display:block;
+    padding:12px;
+    margin:10px 0;
+    text-decoration:none;
+    color:#333;
+    border-radius:10px;
+    transition:0.3s;
+}
+.sidebar a:hover{
+    background:#b9d4f4;
+    transform:scale(1.08);
+}
+
+/* MAIN */
+.main{
+    flex:1;
+    padding:40px;
+}
+
+/* TITLE */
+h1{
+    margin-bottom:20px;
+}
+
+/* LIST */
+.payslip-list{
+    background:white;
+    border-radius:15px;
+    padding:20px;
+    width:100%;
+}
+
+/* ITEMS */
+.item{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:20px;
+    margin:15px 0;
+    border-radius:14px;
+    background:#f8f9fc;
+    cursor:pointer;
+    transition:0.4s;
+    position:relative;
+    overflow:hidden;
+}
+
+/* HOVER SCALE */
+.item:hover{
+    transform:scale(1.02);
+}
+
+/* DIFFERENT GLOW COLORS */
+.item:nth-child(1):hover{ box-shadow:0 0 30px #ff9800; }
+.item:nth-child(2):hover{ box-shadow:0 0 30px #00c853; }
+.item:nth-child(3):hover{ box-shadow:0 0 30px #2979ff; }
+
+/* SHINE EFFECT */
+.item::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:-100%;
+    width:100%;
+    height:100%;
+    background:linear-gradient(120deg, transparent, rgba(255,255,255,0.6), transparent);
+    transition:0.6s;
+}
+.item:hover::before{
+    left:100%;
+}
+
+/* STATUS */
+.status{
+    padding:6px 12px;
+    border-radius:20px;
+    font-size:12px;
+}
+.paid{ background:#d4edda; color:green; }
+.pending{ background:#ffe0b2; color:orange; }
+
+/* MODAL */
+.modal{
+    display:none;
+    position:fixed;
+    top:0; left:0;
+    width:100%; height:100%;
+    background:rgba(0,0,0,0.5);
+    justify-content:center;
+    align-items:center;
+}
+.modal-content{
+    background:white;
+    padding:25px;
+    border-radius:15px;
+    width:600px;
+    max-height:80vh; 
+    overflow-y:auto;
+}
+.close{
+    float:right;
+    cursor:pointer;
+}
+
+/* TEXT */
+.row{
+    display:flex;
+    justify-content:space-between;
+    margin:8px 0;
+}
+.info{
+    display:inline-flex;
+    align-items:center;           /* vertical center */
+    justify-content:center;       /* horizontal center */
+    width:10px;
+    height:10px;
+    margin-left:6px;
+    border-radius:50%;
+    background:#0072ff;
+    color:white;
+    font-size:8px;
+    text-align:center;
+    line-height:10px;
+    cursor:pointer;
+    position:relative;
+    vertical-align:middle;        /* aligns with text */
+
+}
+
+/* Tooltip */
+.info::after{
+    content: attr(data-tip);
+    position:absolute;
+    bottom:130%;
+    left:120%;
+    transform:translatey(-50%);
+    background:#333;
+    color:#fff;
+    padding:6px 10px;
+    border-radius:6px;
+    font-size:11px;
+    white-space:nowrap;
+    opacity:0;
+    pointer-events:none;
+    transition:0.3s;
+}
+
+.info:hover::after{
+    opacity:1;
+}
+</style>
+</head>
+
+<body>
+
+<div id="bgGlow"></div>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h2 style="color:#0072ff;">Employee Portal</h2>
+
+    <div class="profile">
+        <div class="avatar">
+            <img src="{{ url_for('static', filename='employ.png') }}">
+        </div>
+
+        <h3>Amit Kumar</h3>
+        <p>Department: <b>Engineering</b></p>
+        <p>Joined: <b>Jan 15, 2021</b></p>
+    </div>
+
+    <div class="menu">
+        <a href="/empdashboard">🏠 Dashboard</a>
+        <a href="/payslip">📄 Payslips</a>
+        <a href="/employee_choice">🎯 Choice</a>
+        <a href="/">🚪 Logout</a>
+    </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<h1>Your Payslips</h1>
+
+<div class="payslip-list">
+
+<div class="item" onclick="openSlip('April 2026','Pending')">
+    <div>
+        <b>April 2026</b><br>₹88,000
+    </div>
+    <span class="status pending">Processing</span>
+</div>
+<div class="item" onclick="openSlip('March 2026','Paid')">
+    <div>
+        <b>March 2026</b><br>₹88,000
+    </div>
+    <span class="status paid">paid</span>
+</div>
+<div class="item" onclick="openSlip('February 2026','Paid')">
+    <div>
+        <b>February 2026</b><br>₹88,000
+    </div>
+    <span class="status paid">Paid</span>
+</div>
+
+<div class="item" onclick="openSlip('January 2026','Paid')">
+    <div>
+        <b>January 2026</b><br>₹88,000
+    </div>
+    <span class="status paid">Paid</span>
+</div>
+
+</div>
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeSlip()">✖</span>
+
+        <h2>Company Name Pvt. Ltd.</h2>
+        <p id="monthText"></p>
+        <hr>
+        
+        <div class="row"><span>Employee</span><span>Amit Kumar</span></div>
+        <div class="row"><span>Employee.ID</span><span>102536</span></div>
+        <div class="row"><span>Date of joining</span><span>1/02/2020</span></div>
+        <div class="row"><span>Department</span><span>Engineering</span></div>
+        
+        <hr>
+
+       <div class="row"><span>Bank Name</span><span>STATE BANK OF INDIA</span></div>
+<div class="row"><span>Account Number</span><span>12345678912</span></div>
+<div class="row"><span>Swift/IFSC code<span class="info" data-tip="Bank branch identification code">?</span></span><span>SBIN0000633</span></div>
+<div class="row"><span>ESIC number<span class="info" data-tip="Employee State Insurance ID (if applicable)">?</span></span><span>NA</span></div>
+<div class="row"><span>PAN<span class="info" data-tip="Permanent Account Number for tax tracking">?</span></span><span>AMITT2020K</span></div>
+<div class="row"><span>UAN Number<span class="info" data-tip="Universal Account Number for PF">?</span></span><span>123456789123</span></div>
+<div class="row"><span>PF Number<span class="info" data-tip="Provident Fund account number">?</span></span><span>123456789123</span></div>
+<div class="row"><span>PRAN Number<span class="info" data-tip="Pension account number under NPS">?</span></span><span>NA</span></div>
+
+<hr>
+
+<div class="row"><span>Basic<span class="info" data-tip="Fixed base salary of employee">?</span></span><span>₹57,000</span></div>
+<div class="row"><span>Variable Pay<span class="info" data-tip="Performance-based earnings">?</span></span><span>₹8,983</span></div>
+<div class="row"><span>Uniform Washing Allowance<span class="info" data-tip="Allowance for uniform maintenance">?</span></span><span>₹1,775</span></div>
+<div class="row"><span>Education Allowance<span class="info" data-tip="Allowance for education-related expenses">?</span></span><span>₹2,065</span></div>
+<div class="row"><span>Project Allowance<span class="info" data-tip="Extra pay for project involvement">?</span></span><span>₹1,200</span></div>
+<div class="row"><span>Professional Pursuit Reimbursement<span class="info" data-tip="Reimbursement for skill development or courses">?</span></span><span>₹1,759</span></div>
+<div class="row"><span>Encouragement Allowance<span class="info" data-tip="Incentive for performance or contribution">?</span></span><span>₹5,718</span></div>
+<div class="row"><span>Supplementary Allow<span class="info" data-tip="Additional minor allowance">?</span></span><span>₹188</span></div>
+<div class="row"><span>Shift Allowance<span class="info" data-tip="Extra pay for working shifts">?</span></span><span>₹475</span></div>
+<div class="row"><span>Extra Hour Payment<span class="info" data-tip="Overtime payment for extra hours worked">?</span></span><span>₹1,930</span></div>
+<div class="row"><span>HRA<span class="info" data-tip="House Rent Allowance provided by company">?</span></span><span>₹22,872</span></div>
+<div class="row"><span>Commuting Exps Reim<span class="info" data-tip="Reimbursement for travel/commuting expenses">?</span></span><span>₹2,790</span></div>
+
+<div class="row"><b>Gross Earning</b><b>₹1,06,935</b></div>
+
+<hr>
+
+<div class="row" style="color:red;">
+    <span>Provident Fund<span class="info" data-tip="Retirement savings contribution (PF)">?</span></span><span>-₹6,862</span>
+</div>
+<div class="row" style="color:red;">
+    <span>Professional Tax<span class="info" data-tip="State-imposed employment tax">?</span></span><span>-₹300</span>
+</div>
+<div class="row" style="color:red;">
+    <span>TDS<span class="info" data-tip="Tax Deducted at Source based on income slab">?</span></span><span>-₹5,911</span>
+</div>
+<div class="row" style="color:red;">
+    <span>Mess Meal Deduction<span class="info" data-tip="Charges for company-provided meals">?</span></span><span>-₹113</span>
+</div>
+<div class="row" style="color:red;">
+    <span>LIC Premium-Deduction<span class="info" data-tip="Insurance premium deducted from salary">?</span></span><span>-₹588</span>
+</div>
+<div class="row" style="color:red;">
+    <span>80D-Health Insurance Parents(SR)<span class="info" data-tip="Tax-saving deduction for parents' health insurance">?</span></span><span>-₹2,029</span>
+</div>
+
+<div class="row"><b>Gross Deduction</b><b>₹15,803</b></div>
+
+<hr>
+
+<div class="row"><b>Net pay</b><b>₹91,132</b></div>
+
+        <p id="statusText"></p>
+
+    </div>
+</div>
+
+<script>
+function openSlip(month, status){
+    document.getElementById("modal").style.display="flex";
+
+    document.getElementById("monthText").innerText =
+        "Salary Slip - " + month;
+
+    document.getElementById("statusText").innerHTML =
+        status === "Paid" ? "✅ Paid Successfully" : "⏳ Processing...";
+}
+
+function closeSlip(){
+    document.getElementById("modal").style.display="none";
+}
+
+/* CURSOR GLOW */
+document.addEventListener("mousemove", function(e){
+    document.getElementById("bgGlow").style.background =
+    `radial-gradient(circle at ${e.clientX}px ${e.clientY}px,
+    rgba(0,150,255,0.25),
+    transparent 40%)`;
+});
+</script>
+
+</body>
+</html>

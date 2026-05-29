@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart Payroll 💰</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    display: flex;
+    background: #eef1f7;
+    height: 100vh;
+}
+
+.sidebar {
+    width: 240px;
+    background: rgb(198, 216, 249);
+    height: 100vh;
+    padding: 20px;
+    box-shadow: 0 0 15px rgba(0,0,0,0.05);
+}
+
+.sidebar h2 {
+    color: #6c4cff;
+    margin-bottom: 20px;
+}
+
+.menu a {
+    display: block;
+    padding: 12px;
+    margin: 10px 0;
+    text-decoration: none;
+    color: #333;
+    border-radius: 10px;
+}
+
+.menu a.active {
+    background: linear-gradient(135deg,#5f8cff,#7a3cff);
+    color: white;
+}
+
+.menu a:hover {
+    background: #f0f0ff;
+}
+
+.main {
+    flex: 1;
+    padding: 30px;
+    overflow-y: auto;
+}
+
+h1 {
+    margin-top: 0;
+}
+
+.search-box {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+    padding: 12px;
+    border-radius: 15px;
+    background: white;
+}
+
+.search-box input {
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    outline: none;
+    flex: 1;
+}
+
+.employee-card {
+    background: white;
+    border-radius: 15px;
+    padding: 20px;
+    margin-top: 20px;
+    max-width: 500px;
+}
+
+.employee-card div {
+    margin: 8px 0;
+}
+
+input.salary-input {
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    outline: none;
+}
+
+.generate-btn {
+    padding: 12px 20px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 10px;
+    background: #6c4cff;
+    color: white;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>💰 Smart Payroll</h2>
+    <div class="menu">
+        <a href="{{ url_for('dashboard') }}">🏠 Dashboard</a>
+        <a href="{{ url_for('employees') }}">👥 Employees</a>
+        <a href="{{ url_for('payroll') }}" class="active">💰 Smart Payroll</a>
+        <a href="/">🚪 Logout</a>
+    </div>
+</div>
+
+<div class="main">
+    <h1>Smart Payroll</h1>
+
+    <div class="search-box">
+        <input type="text" id="search-input" placeholder="Search..." oninput="liveSearch()">
+    </div>
+
+    <div id="employee-result"></div>
+</div>
+
+<script>
+const employees = [
+    {name: "Amit Kumar", dept: "Engineering", choice: "High in Hand"},
+    {name: "Priya Patel", dept: "HR", choice: "Balanced"},
+    {name: "Rahul Sharma", dept: "Sales", choice: "Tax Saving"},
+    {name: "Sarah Johnson", dept: "Marketing", choice: "Balanced"},
+    {name: "David Lee", dept: "Engineering", choice: "High in Hand"}
+];
+
+/* ---------------- FETCH CHOICES (HR SYNC) ---------------- */
+async function fetchChoices() {
+    try {
+        const res = await fetch('/get_choices');
+        const data = await res.json();
+
+        employees.forEach(emp => {
+            if (data[emp.name]) {
+                emp.choice = data[emp.name];
+
+                // update only text (NO UI RESET)
+                document.querySelectorAll(".employee-card").forEach(card => {
+                    if (card.dataset.name === emp.name) {
+                        let span = card.querySelector(".choice-text");
+                        if (span) span.innerText = emp.choice;
+                    }
+                });
+            }
+        });
+    } catch (err) {
+        console.log(err);
+    }
+}
+
+/* ---------------- SEARCH ---------------- */
+function liveSearch() {
+    const query = document.getElementById("search-input").value.toLowerCase();
+    const resultDiv = document.getElementById("employee-result");
+
+    const filtered = employees.filter(emp =>
+        emp.name.toLowerCase().includes(query) ||
+        emp.dept.toLowerCase().includes(query)
+    );
+
+    if(filtered.length === 0) {
+        resultDiv.innerHTML = `<div>No employee found.</div>`;
+        return;
+    }
+
+    resultDiv.innerHTML = filtered.map(emp => `
+        <div class="employee-card" data-name="${emp.name}">
+            <div><strong>Name:</strong> ${emp.name}</div>
+            <div><strong>Department:</strong> ${emp.dept}</div>
+
+            <div>
+                <strong>Salary Choice:</strong>
+                <span class="choice-text">${emp.choice}</span>
+            </div>
+
+            <div>
+                <label>Enter Total Salary:</label>
+                <input type="number"
+                    class="salary-input"
+                    placeholder="₹0"
+                    value="${emp.salary || ''}"
+                    oninput="calculateSalary(this, '${emp.name}')">
+            </div>
+
+            <div>
+                <strong>Basic Pay:</strong> ₹
+                <span class="basic-pay">${emp.basic || 0}</span>
+            </div>
+
+            <button class="generate-btn" onclick="generatePayslip('${emp.name}')">
+                Generate Payslip
+            </button>
+        </div>
+    `).join('');
+}
+
+/* ---------------- SALARY CALC ---------------- */
+function calculateSalary(input, name) {
+    let emp = employees.find(e => e.name === name);
+    let total = Number(input.value);
+
+    emp.salary = total;
+
+    if(emp.choice === "High in Hand") emp.basic = total * 0.55;
+    else if(emp.choice === "Balanced") emp.basic = total * 0.50;
+    else emp.basic = total * 0.45;
+
+    const card = input.closest(".employee-card");
+    if(card) {
+        card.querySelector(".basic-pay").innerText = Math.round(emp.basic || 0);
+    }
+}
+
+/* ---------------- PAYSLIP ---------------- */
+function generatePayslip(name) {
+    let emp = employees.find(e => e.name === name);
+
+    if (!emp || !emp.salary) {
+        alert("Enter total salary first!");
+        return;
+    }
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+let total = emp.salary;
+    // ================= SALARY ENGINE (UNCHANGED) =================
+    let basic = 0;
+
+    if(emp.choice === "High in Hand") basic = total * 0.55;
+    else if(emp.choice === "Balanced") basic = total * 0.50;
+    else basic = total * 0.45;
+
+    let hra = basic * 0.4;
+    let variable = total * 0.08;
+
+    let used = basic + hra + variable;
+let remaining = total - used;
+
+    let washing = remaining * 0.10;
+let edu = remaining * 0.12;
+let project = remaining * 0.08;
+let reimbursement = remaining * 0.15;
+let encouragement = remaining * 0.25;
+let supplementary = remaining * 0.05;
+let shift = remaining * 0.05;
+let extra = remaining * 0.10;
+let commute = remaining * 0.10;
+
+   let gross = total;
+
+   // ---------- DEDUCTIONS (FIXED & SAFE) ----------
+
+// PF (cap it so it doesn’t explode)
+let pf = Math.min(basic * 0.12, 7000);  
+
+// Professional Tax (only if salary is decent)
+let pt = total > 15000 ? 300 : 0;
+
+// TDS (only for higher salaries)
+let tds = total > 50000 ? gross * 0.05 : 0;
+
+// Scale small deductions based on salary
+let mess = total > 20000 ? 113 : 0;
+let lic = total > 30000 ? 588 : 0;
+let insurance = total > 40000 ? 2029 : 0;
+
+// total deduction
+let deduction = pf + pt + tds + mess + lic + insurance;
+
+// SAFETY LOCK 🔥 (never let it exceed gross)
+if (deduction > gross * 0.4) {
+    deduction = gross * 0.4; // max 40% deduction
+}
+
+let net = gross - deduction;
+
+    // 🔥 FIX (REMOVES ¹ ISSUE COMPLETELY)
+    const money = (v) => "INR " + Number(v).toFixed(2);
+
+    let y = 15;
+
+    const center = (text) => {
+        doc.setFontSize(14);
+        doc.setFont(undefined, "bold");
+        doc.text(text, 105, y, { align: "center" });
+        y += 8;
+    };
+
+    const title = (text) => {
+        doc.setFontSize(11);
+        doc.setFont(undefined, "normal");
+        doc.text(text, 105, y, { align: "center" });
+        y += 10;
+    };
+
+    const section = (text) => {
+        doc.setFontSize(12);
+        doc.setFont(undefined, "bold");
+        doc.text(text, 10, y);
+        y += 6;
+        doc.line(10, y, 200, y);
+        y += 6;
+    };
+
+    const row = (label, value) => {
+        doc.setFontSize(10);
+        doc.setFont(undefined, "normal");
+        doc.text(label, 12, y);
+        doc.text(String(value), 190, y, { align: "right" });
+        y += 6;
+    };
+
+    center("Company Name Pvt. Ltd.");
+    title("Salary Slip - February 2026");
+
+    section("Employee Details");
+
+    row("Employee Name", emp.name);
+    row("Employee ID", "102536");
+    row("Date of Joining", "01/02/2020");
+    row("Department", emp.dept);
+    row("Bank Name", "STATE BANK OF INDIA");
+    row("Account Number", "12345678912");
+    row("IFSC Code", "SBIN0000633");
+    row("ESIC Number", "NA");
+    row("PAN", "AMITT2020K");
+    row("UAN Number", "123456789123");
+    row("PF Number", "123456789123");
+
+    y += 4;
+
+    section("Earnings");
+
+    row("Basic Pay", money(basic));
+    row("Variable Pay", money(variable));
+    row("HRA", money(hra));
+    row("Uniform Washing Allowance", money(washing));
+    row("Education Allowance", money(edu));
+    row("Project Allowance", money(project));
+    row("Reimbursement", money(reimbursement));
+
+    y += 4;
+    row("GROSS EARNINGS", money(gross));
+
+    y += 4;
+
+    section("Deductions");
+
+    row("Provident Fund (12%)", "INR -" + Number(pf).toFixed(2));
+    row("Professional Tax", "INR -" + Number(pt).toFixed(2));
+    row("TDS", "INR -" + Number(tds).toFixed(2));
+
+    y += 4;
+    row("TOTAL DEDUCTION", "INR -" + Number(deduction).toFixed(2));
+
+    y += 10;
+
+    doc.setFillColor(230, 240, 255);
+    doc.rect(10, y - 6, 190, 12, "F");
+
+    doc.setFontSize(14);
+    doc.setFont(undefined, "bold");
+    doc.text("NET PAY", 12, y + 2);
+    doc.text(money(net), 190, y + 2, { align: "right" });
+
+    y += 18;
+
+    doc.setFontSize(10);
+    doc.setFont(undefined, "normal");
+    doc.text("Status: PAID ✔", 12, y);
+
+    doc.save(emp.name + "_SalarySlip.pdf");
+}
+/* ---------------- INIT ---------------- */
+fetchChoices().then(() => liveSearch());
+
+/* 🔥 LIVE SYNC (SAFE NOW) */
+setInterval(fetchChoices, 3000);
+</script>
+
+</body>
+</html>

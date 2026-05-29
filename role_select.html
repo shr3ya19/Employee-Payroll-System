@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Intelligent Payroll System</title>
+
+<style>
+
+body{
+    margin:0;
+    font-family: 'Segoe UI', sans-serif;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:#e6e7eb;
+    overflow:hidden;
+}
+
+/* INTERACTIVE BACKGROUND */
+.bg-glow{
+    position: fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+    z-index:-1;
+    background: radial-gradient(circle at 50% 50%, rgba(108,76,255,0.25), rgba(0,150,255,0.2), transparent 40%);
+    transition: background 0.1s;
+}
+
+/* CONTAINER */
+.container{
+    text-align:center;
+}
+
+/* TITLE */
+h1{
+    color:#6c4cff;
+    font-size:38px;
+    margin-bottom:10px;
+}
+
+p{
+    color:#555;
+    margin-bottom:50px;
+}
+
+/* CARDS */
+.cards{
+    display:flex;
+    gap:40px;
+}
+
+/* CARD */
+.card{
+    width:360px;
+    padding:40px 20px;
+    border-radius:25px;
+    background:#ececec;
+    text-decoration:none;
+    color:black;
+    transition: all 0.4s ease;
+
+    box-shadow:
+        12px 12px 30px rgba(0,0,0,0.1),
+        -12px -12px 30px rgba(255,255,255,0.9);
+}
+
+/* HR */
+.hr{
+    box-shadow:
+        0 20px 40px rgba(108,76,255,0.35),
+        12px 12px 30px rgba(0,0,0,0.1),
+        -12px -12px 30px rgba(255,255,255,0.9);
+}
+
+/* EMP */
+.emp{
+    box-shadow:
+        0 20px 40px rgba(0,150,255,0.35),
+        12px 12px 30px rgba(0,0,0,0.1),
+        -12px -12px 30px rgba(255,255,255,0.9);
+}
+
+/* HOVER */
+.card:hover{
+    transform: scale(0.95);
+}
+
+/* GLOW BOOST */
+.hr:hover{
+    box-shadow:
+        0 35px 80px rgba(108,76,255,0.7),
+        0 0 40px rgba(108,76,255,0.5),
+        12px 12px 30px rgba(0,0,0,0.15);
+}
+
+.emp:hover{
+    box-shadow:
+        0 35px 80px rgba(0,150,255,0.7),
+        0 0 40px rgba(0,150,255,0.5),
+        12px 12px 30px rgba(0,0,0,0.15);
+}
+
+/* ICON */
+.icon{
+    width:80px;
+    height:80px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin:0 auto 20px;
+    font-size:32px;
+    color:white;
+    transition: transform 0.6s ease;
+}
+
+.card:hover .icon{
+    transform: rotate(360deg) scale(1.1);
+}
+
+/* ICON COLORS */
+.hr .icon{
+    background: linear-gradient(135deg,#5f8cff,#7a3cff);
+}
+
+.emp .icon{
+    background: linear-gradient(135deg,#00c6ff,#0072ff);
+}
+
+/* TEXT */
+.card h2{
+    color:#6c4cff;
+}
+
+.emp h2{
+    color:#0072ff;
+}
+
+.desc{
+    color:#555;
+    margin:15px 0;
+}
+
+/* TAGS */
+.tags{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.tag{
+    padding:8px 14px;
+    border-radius:20px;
+    font-size:13px;
+}
+
+.hr .tag:nth-child(1){ background:#dbeafe; color:#2563eb; }
+.hr .tag:nth-child(2){ background:#f3e8ff; color:#9333ea; }
+.hr .tag:nth-child(3){ background:#d1fae5; color:#059669; }
+
+.emp .tag:nth-child(1){ background:#d1fae5; color:#059669; }
+.emp .tag:nth-child(2){ background:#dbeafe; color:#2563eb; }
+.emp .tag:nth-child(3){ background:#f3e8ff; color:#9333ea; }
+
+</style>
+</head>
+
+<body>
+
+<div class="bg-glow"></div>
+
+<div class="container">
+
+    <h1>Intelligent Payroll System</h1>
+    <p>Select your role to continue</p>
+
+    <div class="cards">
+
+        <a href="/login/hr" class="card hr">
+            <div class="icon">👜</div>
+            <h2>HR Admin</h2>
+            <div class="desc">
+                Manage employees, process payroll, and generate reports
+            </div>
+
+            <div class="tags">
+                <div class="tag">Employee Management</div>
+                <div class="tag">Smart Payroll</div>
+                <div class="tag">Analytics</div>
+            </div>
+        </a>
+
+        <a href="/login/employee" class="card emp">
+            <div class="icon">👥</div>
+            <h2>Employee Portal</h2>
+            <div class="desc">
+                View your payslips, attendance, and leave balance
+            </div>
+
+            <div class="tags">
+                <div class="tag">Payslips</div>
+                <div class="tag">Attendance</div>
+                <div class="tag">Leave Status</div>
+            </div>
+        </a>
+
+    </div>
+
+</div>
+
+<script>
+document.addEventListener("mousemove", function(e){
+    let x = e.clientX;
+    let y = e.clientY;
+
+    document.querySelector(".bg-glow").style.background =
+        `radial-gradient(circle at ${x}px ${y}px,
+        rgba(108,76,255,0.25),
+        rgba(0,150,255,0.2),
+        transparent 40%)`;
+});
+</script>
+
+</body>
+</html>

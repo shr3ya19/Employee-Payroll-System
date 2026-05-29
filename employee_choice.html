@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Choose Salary Plan</title>
+    <style>
+        /* ------------------- GLOBAL ------------------- */
+        body {
+            margin: 0;
+            font-family: 'Segoe UI';
+            background: #eef1f7;
+            display: flex; /* sidebar + main content */
+            height: 100vh;
+        }
+
+        /* ------------------- SIDEBAR ------------------- */
+       .sidebar{
+    width:240px;
+    background:white;
+    padding:20px;
+}
+
+.sidebar h2{ color:#0072ff; }
+
+.sidebar a {
+    display: block;
+    padding: 12px;
+    margin: 10px 0;
+    text-decoration: none;
+    color: #333;
+    border-radius: 10px;
+    
+    /* Smooth transitions for everything */
+    transition: background 0.4s ease, 
+                color 0.4s ease, 
+                transform 0.4s ease, 
+                box-shadow 0.4s ease;
+}
+
+.sidebar a:hover {
+    background: #b9d4f4;            /* smooth background change */
+    transform: scale(1.08);          /* gentle grow effect */
+    box-shadow: 0 6px 20px rgba(0,114,255,0.3); /* soft shadow */
+}
+/* SIDEBAR FULL HEIGHT */
+.sidebar{
+    width:250px;
+    height:100vh;
+    background:rgb(198, 216, 249);
+    padding:20px;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-start;
+}
+
+        /* ------------------- PROFILE ------------------- */
+        .profile {
+            text-align: center;
+            margin-top: 20px;
+            margin-bottom: 30px;
+        }
+
+        .avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin: 10px auto;
+            transition: 0.4s;
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+        }
+
+        .avatar:hover{
+            transform: scale(1.4);
+            box-shadow: 0 0 25px rgba(0,150,255,0.5);
+        }
+       
+        /* ------------------- MAIN CONTENT ------------------- */
+        .container {
+            flex-grow: 1;
+            padding: 40px;
+            text-align: center;
+            position: relative;
+        }
+
+        h1 { color: #0072ff; }
+
+        /* ------------------- CARDS ------------------- */
+        .cards {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    width: 300px;
+    padding: 20px;
+    border-radius: 20px;
+    background: white;
+    transition: 0.4s;
+    cursor: pointer;
+    position: relative;
+}
+
+
+        
+
+        .selected {
+            border: 3px solid #0072ff;
+            box-shadow: 0 0 25px rgba(0,114,255,0.5);
+        }
+
+        .icon {
+    font-size: 35px;
+    margin-bottom: 10px;
+    transition: transform 0.6s ease-in-out;
+}
+
+        .card:hover .icon {
+    transform: rotate(360deg);
+}
+
+        .high:hover { box-shadow: 0 0 25px orange; }
+        .balanced:hover { box-shadow: 0 0 25px blue; }
+        .tax:hover { box-shadow: 0 0 25px green; }
+
+        button {
+            margin-top: 30px;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            background: #0072ff;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        ul { padding-left: 20px; }
+        .card ul { margin-top: 10px; }
+
+        /* ------------------- POINTER GLOW ------------------- */
+        .bg-glow {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- POINTER GLOW -->
+    <div class="bg-glow"></div>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <h2>Employee Portal</h2>
+
+        <div class="profile">
+            <div class="avatar">
+                <img src="{{ url_for('static', filename='employ.png') }}">
+            </div>
+            <h3>Amit Kumar </h3>
+            <p class="info">Department: <b>Engineering</b></p>
+            <p class="info">Joined: <b>Jan 15, 2021</b></p>
+        </div>
+
+        <a href="/empdashboard">🏠 Dashboard</a>
+        <a href="/payslip">📄 Payslips</a>
+        <a href="/employee_choice">🎯 Choice</a>
+        <a href="/">🚪 Logout</a>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="container">
+        <h1>Select Your Salary Preference</h1>
+
+        <div class="cards">
+            <!-- HIGH IN HAND -->
+            <div class="card high" onclick="selectChoice('High in Hand', this)">
+                <div class="icon">💰</div>
+                <h3>High in Hand</h3>
+                <p><b>Maximum monthly take-home salary.</b></p>
+                <ul>
+                    <li>Largest monthly salary in your bank account</li>
+                    <li>Lower contributions to tax-saving or retirement plans</li>
+                    <li>Good for immediate expenses but fewer long-term benefits</li>
+                    <li>Example: ₹50,000/month,</li>
+                    <li> Retirement ₹2,000/month</li>
+                </ul>
+            </div>
+
+            <!-- BALANCED -->
+            <div class="card balanced" onclick="selectChoice('Balanced', this)">
+                <div class="icon">⚖️</div>
+                <h3>Balanced</h3>
+                <p><b>Moderate take-home salary and some long-term savings.</b></p>
+                <ul>
+                    <li>Decent monthly salary</li>
+                    <li>Contributes to tax-saving investments</li>
+                    <li>Middle ground: immediate cash + future security</li>
+                    <li>Example: ₹45,000/month,</li>
+                      <li> Retirement ₹5,000/month</li>
+                </ul>
+            </div>
+
+            <!-- TAX SAVING -->
+            <div class="card tax" onclick="selectChoice('Tax Saving', this)">
+                <div class="icon">🛡️</div>
+                <h3>Tax Saving</h3>
+                <p><b>Lower monthly salary, higher long-term benefits.</b></p>
+                <ul>
+                    <li>Smaller take-home salary</li>
+                    <li>More invested in tax-saving and retirement plans</li>
+                    <li>Better long-term security</li>
+                    <li>Example: ₹40,000/month,</li>
+                        <li> Retirement ₹8,000/month</li>
+                </ul>
+            </div>
+        </div>
+
+        <button onclick="saveChoice()">Confirm Selection</button>
+    </div>
+
+    <script>
+let selected = "";
+
+function selectChoice(choice, el){
+    selected = choice;
+    document.querySelectorAll(".card").forEach(c => c.classList.remove("selected"));
+    el.classList.add("selected");
+}
+
+function saveChoice(){
+    if(selected === ""){
+        alert("Please select a choice");
+        return;
+    }
+
+    const empName = "Amit Kumar"; // logged-in employee
+    fetch('/update_choice', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: empName, choice: selected })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if(data.status === "success"){
+            alert("Choice saved!");
+            window.location.href = "/empdashboard";
+        }
+    });
+}
+
+document.addEventListener("mousemove", function(e){
+    document.querySelector(".bg-glow").style.background =
+    `radial-gradient(circle at ${e.clientX}px ${e.clientY}px,
+    rgba(0,150,255,0.25),
+    transparent 40%)`;
+});
+
+        document.addEventListener("mousemove", function(e){
+            document.querySelector(".bg-glow").style.background =
+            `radial-gradient(circle at ${e.clientX}px ${e.clientY}px,
+            rgba(0,150,255,0.25),
+            transparent 40%)`;
+        });
+    </script>
+
+</body>
+</html>

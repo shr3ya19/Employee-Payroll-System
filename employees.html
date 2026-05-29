@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Employee Management</title>
+
+<style>
+body{
+    margin:0;
+    font-family:'Segoe UI';
+    display:flex;
+    background:#eef1f7;
+}
+
+/* GLOW */
+.bg-glow{
+    position:fixed;
+    width:100%;
+    height:100%;
+    z-index:-1;
+    pointer-events:none;
+}
+
+/* SIDEBAR */
+.sidebar{
+    width:240px;
+    background:rgb(198, 216, 249);
+    height:100vh;
+    padding:20px;
+}
+
+.sidebar h2{ color:#6c4cff; }
+
+.menu a{
+    display:block;
+    padding:12px;
+    margin:10px 0;
+    text-decoration:none;
+    color:#333;
+    border-radius:10px;
+}
+
+.menu a.active{
+    background:linear-gradient(135deg,#5f8cff,#7a3cff);
+    color:white;
+}
+
+/* MAIN */
+.main{
+    flex:1;
+    padding:30px;
+}
+
+/* SEARCH */
+.search-box{
+    margin:20px 0;
+    padding:15px;
+    background:white;
+    border-radius:15px;
+    display:flex;
+}
+
+.search-box input{
+    width:100%;
+    padding:10px;
+    border:none;
+    outline:none;
+}
+
+/* TABLE */
+.table{
+    background:white;
+    border-radius:15px;
+    overflow:hidden;
+}
+
+.row{
+    display:grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr;
+    padding:15px;
+    border-bottom:1px solid #eee;
+}
+
+/* TAGS */
+.tag{
+    padding:5px 10px;
+    border-radius:20px;
+    font-size:12px;
+}
+
+.blue{ background:#dbeafe; color:#1d4ed8; }
+.green{ background:#d1fae5; color:#065f46; }
+.orange{ background:#ffe7d6; color:#c2410c; }
+
+.name small{ color:#777; }
+
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+</head>
+
+<body>
+
+<div class="bg-glow"></div>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+    <h2>HR Portal</h2>
+
+    <div class="menu">
+        <a href="{{ url_for('dashboard') }}">🏠 Dashboard</a>
+        <a href="{{ url_for('employees') }}" class="active">👥 Employees</a>
+        <a href="{{ url_for('payroll') }}">💰 Smart Payroll</a>
+        <a href="/">🚪 Logout</a>
+   </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+            <h1>Employee Management</h1>
+            <p>Employees</p>
+        </div>
+
+        <button onclick="exportExcel()" style="
+            padding:10px 15px;
+            background:#6c4cff;
+            color:white;
+            border:none;
+            border-radius:10px;
+            cursor:pointer;
+        ">
+            ⬇ Export Excel
+        </button>
+    </div>
+
+    <div class="search-box">
+        <input type="text" id="search" placeholder="Search employees...">
+    </div>
+
+    <div class="table" id="table">
+
+        <div class="row">
+            <strong>Name</strong>
+            <strong>Department</strong>
+            <strong>Position</strong>
+            <strong>Salary</strong>
+            <strong>Status</strong>
+            <strong>Action</strong>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- ADD BUTTON -->
+<button onclick="openForm()" style="
+    position:fixed;
+    bottom:30px;
+    right:30px;
+    width:60px;
+    height:60px;
+    border-radius:50%;
+    background:#6c4cff;
+    color:white;
+    font-size:30px;
+    border:none;
+    cursor:pointer;
+    box-shadow:0 5px 20px rgba(0,0,0,0.2);
+">+</button>
+
+<!-- MODAL -->
+<div id="formModal" style="
+    display:none;
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.4);
+    backdrop-filter:blur(4px);
+    justify-content:center;
+    align-items:center;
+">
+
+<div style="
+    background:white;
+    padding:25px;
+    border-radius:20px;
+    width:320px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.2);
+">
+
+<h3 style="margin-bottom:15px; color:#6c4cff; text-align:center;">
+    ✨ Add Employee
+</h3>
+
+<label style="font-size:13px;color:#555;">Name</label>
+<input id="name" placeholder="Enter name" style="
+    width:100%;
+    margin:6px 0 12px;
+    padding:10px;
+    border-radius:10px;
+    border:1px solid #ddd;
+    outline:none;
+">
+
+<label style="font-size:13px;color:#555;">Department</label>
+<input id="dept" placeholder="e.g. HR, Engineering" style="
+    width:100%;
+    margin:6px 0 12px;
+    padding:10px;
+    border-radius:10px;
+    border:1px solid #ddd;
+    outline:none;
+">
+
+<label style="font-size:13px;color:#555;">Role</label>
+<input id="role" placeholder="e.g. Developer" style="
+    width:100%;
+    margin:6px 0 12px;
+    padding:10px;
+    border-radius:10px;
+    border:1px solid #ddd;
+    outline:none;
+">
+
+<label style="font-size:13px;color:#555;">Salary</label>
+<input id="salary" placeholder="Enter salary" style="
+    width:100%;
+    margin:6px 0 12px;
+    padding:10px;
+    border-radius:10px;
+    border:1px solid #ddd;
+    outline:none;
+">
+
+<label style="font-size:13px;color:#555;">Status</label>
+<select id="status" style="
+    width:100%;
+    margin:6px 0 15px;
+    padding:10px;
+    border-radius:10px;
+    border:1px solid #ddd;
+    outline:none;
+">
+    <option>Active</option>
+    <option>On Leave</option>
+</select>
+
+<div style="display:flex; justify-content:space-between; gap:10px;">
+
+<button onclick="addEmployee()" style="
+    flex:1;
+    background:linear-gradient(135deg,#6c4cff,#7a3cff);
+    color:white;
+    border:none;
+    padding:10px;
+    border-radius:10px;
+    cursor:pointer;
+">
+    Add 💜
+</button>
+
+<button onclick="closeForm()" style="
+    flex:1;
+    background:#f3f4f6;
+    border:none;
+    padding:10px;
+    border-radius:10px;
+    cursor:pointer;
+">
+    Cancel
+</button>
+
+</div>
+
+</div>
+</div>
+
+
+
+<!-- UNDO BAR -->
+<div id="undoBar" style="
+    display:none;
+    position:fixed;
+    bottom:20px;
+    left:50%;
+    transform:translateX(-50%);
+    background:#333;
+    color:white;
+    padding:10px 20px;
+    border-radius:20px;
+    font-size:14px;
+">
+    Employee deleted
+    <button onclick="undoDelete()" style="
+        margin-left:15px;
+        background:#6c4cff;
+        color:white;
+        border:none;
+        padding:5px 10px;
+        border-radius:10px;
+        cursor:pointer;
+    ">Undo</button>
+</div>
+
+<script>
+
+let employees = [];
+
+let names = ["Rahul Sharma","Priya Patel","Amit Kumar","Sarah Johnson","David Lee"];
+
+for(let i=1;i<=5;i++){
+    let name = names[i % names.length];
+    employees.push({
+        name: name,
+        dept: ["Engineering","HR","Sales","Marketing"][i%4],
+        role: ["Developer","Manager","Executive"][i%3],
+        salary: "₹" + (800000 + i*100),
+        status: i%5==0 ? "On Leave" : "Active"
+    });
+}
+
+let table = document.getElementById("table");
+
+/* RENDER */
+function render(data){
+    table.innerHTML = `
+    <div class="row">
+        <strong>Name</strong>
+        <strong>Department</strong>
+        <strong>Position</strong>
+        <strong>Salary</strong>
+        <strong>Status</strong>
+        <strong>Action</strong>
+    </div>
+    `;
+
+    data.forEach((emp, index)=>{
+        table.innerHTML += `
+        <div class="row">
+            <div class="name">${emp.name}</div>
+            <div>${emp.dept}</div>
+            <div>${emp.role}</div>
+            <div>${emp.salary}</div>
+            <div class="tag ${emp.status=='Active'?'green':'orange'}">${emp.status}</div>
+            <div>
+                <button onclick="deleteEmployee(${index})" style="
+                    background:#ffe4e6;
+                    color:#e11d48;
+                    border:none;
+                    padding:4px 8px;
+                    border-radius:20px;
+                    cursor:pointer;
+                    font-size:12px;
+                ">🗑</button>
+            </div>
+        </div>
+        `;
+    });
+}
+
+/* SEARCH */
+document.getElementById("search").addEventListener("input", function(){
+    let val = this.value.toLowerCase();
+
+    let filtered = employees.filter(emp =>
+        emp.name.toLowerCase().includes(val) ||
+        emp.dept.toLowerCase().includes(val) ||
+        emp.role.toLowerCase().includes(val)
+    );
+
+    render(filtered);
+});
+
+/* ADD */
+function openForm(){
+    document.getElementById("formModal").style.display = "flex";
+}
+
+function closeForm(){
+    document.getElementById("formModal").style.display = "none";
+}
+
+function addEmployee(){
+    let emp = {
+        name: document.getElementById("name").value,
+        dept: document.getElementById("dept").value,
+        role: document.getElementById("role").value,
+        salary: "₹" + document.getElementById("salary").value,
+        status: document.getElementById("status").value
+    };
+
+    employees.push(emp);
+    render(employees);
+    closeForm();
+}
+
+/* DELETE + UNDO */
+let lastDeleted = null;
+let lastIndex = null;
+
+function deleteEmployee(index){
+
+    let confirmDelete = confirm("Are you sure you want to delete this employee?");
+    if(!confirmDelete) return;
+
+    lastDeleted = employees[index];
+    lastIndex = index;
+
+    employees.splice(index, 1);
+    render(employees);
+
+    let bar = document.getElementById("undoBar");
+    bar.style.display = "block";
+
+    setTimeout(()=>{
+        bar.style.display = "none";
+    }, 5000);
+}
+
+function undoDelete(){
+    if(lastDeleted !== null){
+        employees.splice(lastIndex, 0, lastDeleted);
+        render(employees);
+
+        document.getElementById("undoBar").style.display = "none";
+
+        lastDeleted = null;
+        lastIndex = null;
+    }
+}
+
+/* EXPORT */
+function exportExcel(){
+    let data = employees.map(emp => ({
+        Name: emp.name,
+        Department: emp.dept,
+        Role: emp.role,
+        Salary: emp.salary,
+        Status: emp.status
+    }));
+
+    let ws = XLSX.utils.json_to_sheet(data);
+    let wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Employees");
+    XLSX.writeFile(wb, "Employee_Data.xlsx");
+}
+
+/* INIT */
+render(employees);
+
+/* GLOW */
+document.addEventListener("mousemove", function(e){
+    document.querySelector(".bg-glow").style.background =
+    `radial-gradient(circle at ${e.clientX}px ${e.clientY}px,
+    rgba(108,76,255,0.25), transparent 40%)`;
+});
+
+</script>
+
+</body>
+</html>
